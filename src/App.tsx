@@ -1,29 +1,39 @@
 import { useState } from "react";
-
-type Task = {
-  id: number;
-  text: string;
-};
+import { createTask, type Task } from "./tasks";
 
 function App() {
   const [task, setTask] = useState("");
   const [tasks, setTasks] = useState<Task[]>([]);
 
-  const addTask = () => {
-    if (task === "") {
+  const [isSaving, setIsSaving] = useState(false);
+  const [error, setError] = useState("");
+
+  const addTask = async () => {
+    const text = task.trim();
+    if (!task || isSaving) {
       return;
     }
 
-    const addNewTask = {
-      id: Date.now(),
-      text: task,
-    };
+    setIsSaving(true);
+    setError("");
 
-    setTasks((prev) => {
-      return [...prev, addNewTask];
-    });
+    try {
+      const savedTask = await createTask(text);
 
-    setTask("");
+      setTasks((prev) => {
+        return [...prev, savedTask];
+      });
+
+      setTask("");
+    } catch (error) {
+      if (error instanceof Error) {
+        setError(error.message);
+      } else {
+        setError("Something went wrong!");
+      }
+    } finally {
+      setIsSaving(false);
+    }
   };
 
   const handleTask = (event: React.ChangeEvent<HTMLInputElement>) => {
@@ -49,8 +59,12 @@ function App() {
         placeholder="Enter task.."
         value={task}
         onChange={handleTask}
+        disabled={isSaving}
       />{" "}
-      <button onClick={addTask}>Add</button>
+      <button onClick={addTask} disabled={isSaving || !task.trim()}>
+        {isSaving ? "Saving.." : "Add"}
+      </button>
+      {error && <p role="alert">{error}</p>}
       <hr />
       {tasks.map((task) => (
         <p key={task.id}>
