@@ -16,3 +16,13 @@ export async function createTask(text: string): Promise<Task> {
 
   return response.json();
 }
+
+export async function getTasks(): Promise<Task[]> {
+  const response = await fetch("http://localhost:3000/tasks");
+
+  if (!response.ok) {
+    throw new Error("Failed to fetch Tasks");
+  }
+
+  return response.json();
+}

@@ -1,5 +1,5 @@
-import { useState } from "react";
-import { createTask, type Task } from "./tasks";
+import { useEffect, useState } from "react";
+import { createTask, getTasks, type Task } from "./tasks";
 
 function App() {
   const [task, setTask] = useState("");
@@ -49,6 +49,16 @@ function App() {
       });
     });
   };
+
+  useEffect(() => {
+    const loadTasks = async () => {
+      const savedTasks = await getTasks();
+
+      setTasks(savedTasks);
+    };
+
+    loadTasks();
+  }, []);
 
   return (
     <>
