@@ -6,6 +6,7 @@ function App() {
   const [tasks, setTasks] = useState<Task[]>([]);
 
   const [isSaving, setIsSaving] = useState(false);
+  const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
 
   const addTask = async () => {
@@ -52,9 +53,22 @@ function App() {
 
   useEffect(() => {
     const loadTasks = async () => {
-      const savedTasks = await getTasks();
+      setLoading(true);
+      setError("");
 
-      setTasks(savedTasks);
+      try {
+        const savedTasks = await getTasks();
+
+        setTasks(savedTasks);
+      } catch (error) {
+        if (error instanceof Error) {
+          setError(error.message);
+        } else {
+          setError("Something went wrong");
+        }
+      } finally {
+        setLoading(false);
+      }
     };
 
     loadTasks();
@@ -76,6 +90,7 @@ function App() {
       </button>
       {error && <p role="alert">{error}</p>}
       <hr />
+      {loading && <p>Loading...</p>}
       {tasks.map((task) => (
         <p key={task.id}>
           {task.text}{" "}
