@@ -32,6 +32,14 @@ function App() {
     setTask(value);
   };
 
+  const handleDelete = (taskId: number) => {
+    setTasks((prev) => {
+      return prev.filter((item) => {
+        return item.id !== taskId;
+      });
+    });
+  };
+
   return (
     <>
       <h3>ANEO CRUD APP</h3>
@@ -45,7 +53,10 @@ function App() {
       <button onClick={addTask}>Add</button>
       <hr />
       {tasks.map((task) => (
-        <p key={task.id}>{task.text}</p>
+        <p key={task.id}>
+          {task.text}{" "}
+          <button onClick={() => handleDelete(task.id)}>Delete</button>{" "}
+        </p>
       ))}
     </>
   );
