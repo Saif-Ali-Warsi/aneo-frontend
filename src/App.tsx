@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { createTask, getTasks, type Task } from "./tasks";
+import { createTask, getTasks, deleteTask, type Task } from "./tasks";
 
 function App() {
   const [task, setTask] = useState("");
@@ -43,14 +43,6 @@ function App() {
     setTask(value);
   };
 
-  const handleDelete = (taskId: number) => {
-    setTasks((prev) => {
-      return prev.filter((item) => {
-        return item.id !== taskId;
-      });
-    });
-  };
-
   useEffect(() => {
     const loadTasks = async () => {
       setLoading(true);
@@ -73,6 +65,21 @@ function App() {
 
     loadTasks();
   }, []);
+
+  const handleDelete = async (taskId: number) => {
+    setError("");
+
+    try {
+      await deleteTask(taskId);
+      setTasks((prev) => prev.filter((item) => item.id !== taskId));
+    } catch (error) {
+      if (error instanceof Error) {
+        setError(error.message);
+      } else {
+        setError("Something went wrong!");
+      }
+    }
+  };
 
   return (
     <>

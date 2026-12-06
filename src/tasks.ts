@@ -26,3 +26,13 @@ export async function getTasks(): Promise<Task[]> {
 
   return response.json();
 }
+
+export const deleteTask = async (id: number): Promise<void> => {
+  const response = await fetch(`http://localhost:3000/tasks/${id}`, {
+    method: "DELETE",
+  });
+
+  if (!response.ok && response.status !== 404) {
+    throw new Error("Failed to Delete!");
+  }
+};
