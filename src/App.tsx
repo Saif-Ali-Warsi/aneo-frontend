@@ -91,19 +91,45 @@ function App() {
         value={task}
         onChange={handleTask}
         disabled={isSaving}
+        className="base-input"
       />{" "}
-      <button onClick={addTask} disabled={isSaving || !task.trim()}>
+      <button
+        className="base-btn"
+        onClick={addTask}
+        disabled={isSaving || !task.trim()}
+      >
         {isSaving ? "Saving.." : "Add"}
       </button>
       {error && <p role="alert">{error}</p>}
       <hr />
       {loading && <p>Loading...</p>}
-      {tasks.map((task) => (
-        <p key={task.id}>
-          {task.text}{" "}
-          <button onClick={() => handleDelete(task.id)}>Delete</button>{" "}
-        </p>
-      ))}
+      <table className="task-table">
+        <thead>
+          <tr>
+            <th>Tasks</th>
+            <th>Actions</th>
+          </tr>
+        </thead>
+        <tbody>
+          {tasks.map((task) => (
+            <tr key={task.id}>
+              <td>{task.text}</td>
+              <td>
+                <button onClick={() => handleDelete(task.id)}>Delete</button>
+              </td>
+            </tr>
+          ))}
+          {tasks.length === 0 && (
+            <tr>
+              <td colSpan={2}>
+                <div className="empty-state">
+                  <p>No Task Added</p>
+                </div>
+              </td>
+            </tr>
+          )}
+        </tbody>
+      </table>
     </>
   );
 }
