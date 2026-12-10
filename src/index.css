@@ -118,6 +118,9 @@ q:after {
   content: "";
   content: none;
 }
+a {
+  text-decoration: auto;
+}
 table {
   border-collapse: collapse;
   border-spacing: 0;
@@ -159,4 +162,18 @@ td {
   display: flex;
   align-items: center;
   justify-content: center;
+}
+
+.nav-bar {
+  display: flex;
+  align-items: center;
+  padding: 10px;
+  margin: 0 0 20px 0;
+  gap: 20px;
+  border: 1px solid aqua;
+}
+
+.nav-bar-links {
+  display: flex;
+  gap: 10px;
 }
