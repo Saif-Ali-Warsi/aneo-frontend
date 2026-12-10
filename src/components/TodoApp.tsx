@@ -117,7 +117,19 @@ function TodoApp() {
               <tr key={task.id}>
                 <td>{task.text}</td>
                 <td>
-                  <button onClick={() => handleDelete(task.id)}>Delete</button>
+                  <tbody>
+                    <td style={{ padding: "3px", border: "0" }}>
+                      <button className="base-btn-table">Done</button>
+                    </td>
+                    <td style={{ padding: "3px", border: "none" }}>
+                      <button
+                        className="base-btn-table btn-danger"
+                        onClick={() => handleDelete(task.id)}
+                      >
+                        Delete
+                      </button>
+                    </td>
+                  </tbody>
                 </td>
               </tr>
             ))}

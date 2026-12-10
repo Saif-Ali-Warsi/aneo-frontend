@@ -155,6 +155,7 @@ td {
 }
 
 .base-btn {
+  cursor: pointer;
   height: 34px;
   background: transparent;
   color: aqua;
@@ -192,4 +193,17 @@ td {
   height: 100px;
   width: 150px;
   border: 1px solid aqua;
+}
+
+.base-btn-table {
+  cursor: pointer;
+  color: aqua;
+  background-color: unset;
+  border: 1px solid aqua;
+  height: 20px;
+}
+
+.btn-danger {
+  color: rgb(252, 78, 78);
+  border-color: rgb(252, 78, 78);
 }
