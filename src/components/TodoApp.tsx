@@ -115,24 +115,26 @@ function TodoApp() {
 
   return (
     <>
-      <h3>ANEO CRUD APP</h3>
-      <hr />
-      <input
-        type="text"
-        placeholder="Enter task.."
-        value={task}
-        onChange={handleTask}
-        disabled={isSaving}
-        className="base-input"
-      />{" "}
-      <button
-        className="base-btn"
-        onClick={addTask}
-        disabled={isSaving || !task.trim()}
-      >
-        {isSaving ? "Saving.." : "Add"}
-      </button>
-      <hr />
+      <div className="add-task-container">
+        <input
+        style={{width:"86.4%"}}
+          type="text"
+          placeholder="Enter task.."
+          value={task}
+          onChange={handleTask}
+          disabled={isSaving}
+          className="base-input"
+        />{" "}
+        <button
+         style={{width:"12%"}}
+          className="base-btn"
+          onClick={addTask}
+          disabled={isSaving || !task.trim()}
+        >
+          {isSaving ? "Saving.." : "Add"}
+        </button>
+      </div>
+
       {error && <p role="alert">{error}</p>}
       {loading && <p>Loading...</p>}
       {!loading && !error && (

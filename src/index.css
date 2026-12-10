@@ -134,6 +134,9 @@ body {
   padding: 10px;
   color: aqua;
   background-color: #222;
+  width: 100%;
+  max-width: 640px;
+  margin: auto;
 }
 
 .task-table {
@@ -206,4 +209,8 @@ td {
 .btn-danger {
   color: rgb(252, 78, 78);
   border-color: rgb(252, 78, 78);
+}
+
+.add-task-container {
+  margin: 0 0 20px;
 }

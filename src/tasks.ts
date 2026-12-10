@@ -4,6 +4,12 @@ export type Task = {
   isCompleted?: boolean;
 };
 
+export type TaskStats = {
+  totalTasks: number;
+  pendingTasks: number;
+  completedTasks: number;
+};
+
 export async function createTask(text: string): Promise<Task> {
   const response = await fetch("http://localhost:3000/tasks", {
     method: "POST",
@@ -51,4 +57,14 @@ export async function updateTaskCompletion(
   if (!response.ok) {
     throw new Error("Failed to update task completion");
   }
+}
+
+export async function getTaskStats(): Promise<TaskStats> {
+  const response = await fetch("http://localhost:3000/tasks/stats");
+
+  if (!response.ok) {
+    throw new Error("Failed to load task stats");
+  }
+
+  return response.json();
 }

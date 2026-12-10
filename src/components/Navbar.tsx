@@ -4,7 +4,7 @@ function Navbar() {
   return (
     <>
       <div className="nav-bar">
-        <h3>ANEO CRUD</h3> |
+        <h3>Hi Saif..</h3> |
         <ul className="nav-bar-links">
           <li>
             <NavLink

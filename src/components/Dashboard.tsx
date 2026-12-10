@@ -1,18 +1,34 @@
 import { useEffect, useState } from "react";
-import { getTasks } from "../tasks";
+import { getTaskStats, type TaskStats } from "../tasks";
 
 function Dashboard() {
-  const [taskCount, setTaskCount] = useState(0);
+  const [stats, setStats] = useState<TaskStats | null>(null);
+  const [error, setError] = useState("");
 
   useEffect(() => {
-    const loadTasks = async () => {
-      const response = await getTasks();
+    async function loadStats() {
+      try {
+        const data = await getTaskStats();
+        setStats(data);
+      } catch (error) {
+        if (error instanceof Error) {
+          setError(error.message);
+        } else {
+          setError("Something went wrong");
+        }
+      }
+    }
 
-      setTaskCount(response.length);
-    };
-
-    loadTasks();
+    loadStats();
   }, []);
+
+  if (error) {
+    return <p role="alert">{error}</p>;
+  }
+
+  if (stats === null) {
+    return <p>Loading task stats...</p>;
+  }
 
   return (
     <>
@@ -20,13 +36,13 @@ function Dashboard() {
       <hr />
       <div className="dash-container">
         <div className="dash-card">
-          Tasks <hr /> {taskCount}
+          Tasks <hr /> {stats.totalTasks}
         </div>
         <div className="dash-card">
-          Pending Tasks <hr /> 30
+          Pending Tasks <hr /> {stats.pendingTasks}
         </div>
         <div className="dash-card">
-          Completed Tasks <hr /> 20
+          Completed Tasks <hr /> {stats.completedTasks}
         </div>
       </div>
     </>
