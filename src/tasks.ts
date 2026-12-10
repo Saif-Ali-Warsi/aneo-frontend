@@ -1,6 +1,7 @@
 export type Task = {
   id: number;
   text: string;
+  isCompleted?: boolean;
 };
 
 export async function createTask(text: string): Promise<Task> {

@@ -10,8 +10,6 @@ function TodoApp() {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
 
-  const [isCompleted, setIsCompleted] = useState(false);
-
   const addTask = async () => {
     const text = task.trim();
     if (!task || isSaving) {
@@ -70,11 +68,15 @@ function TodoApp() {
   }, []);
 
   const handleIsCompletedToggle = (taskId: number) => {
-    if (isCompleted === false) {
-      setIsCompleted(true);
-    } else {
-      setIsCompleted(false);
-    }
+    setTasks((prev) =>
+      prev.map((item) => {
+        if (item.id === taskId) {
+          return { ...item, isCompleted: !item.isCompleted };
+        } else {
+          return item;
+        }
+      }),
+    );
   };
 
   const handleDelete = async (taskId: number) => {
@@ -127,11 +129,11 @@ function TodoApp() {
               <tr key={task.id}>
                 <td>
                   <p
-                    style={
-                      isCompleted
-                        ? { textDecoration: "line-through" }
-                        : { textDecoration: "unset" }
-                    }
+                    style={{
+                      textDecoration: task.isCompleted
+                        ? "line-through"
+                        : "none",
+                    }}
                   >
                     {task.text}
                   </p>
@@ -143,7 +145,7 @@ function TodoApp() {
                         className="base-btn-table"
                         onClick={() => handleIsCompletedToggle(task.id)}
                       >
-                        Done
+                        {task.isCompleted ? "Undo" : "Done"}
                       </button>
                     </td>
                     <td style={{ padding: "3px", border: "none" }}>
