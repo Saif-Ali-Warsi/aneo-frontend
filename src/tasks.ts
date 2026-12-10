@@ -37,3 +37,18 @@ export const deleteTask = async (id: number): Promise<void> => {
     throw new Error("Failed to Delete!");
   }
 };
+
+export async function updateTaskCompletion(
+  id: number,
+  isCompleted: boolean,
+): Promise<void> {
+  const response = await fetch(`http://localhost:3000/tasks/${id}`, {
+    method: "PATCH",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ isCompleted: isCompleted }),
+  });
+
+  if (!response.ok) {
+    throw new Error("Failed to update task completion");
+  }
+}

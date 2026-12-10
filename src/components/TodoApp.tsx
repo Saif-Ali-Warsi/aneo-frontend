@@ -1,6 +1,12 @@
 import { useEffect, useState } from "react";
 
-import { getTasks, createTask, deleteTask, type Task } from "../tasks";
+import {
+  getTasks,
+  createTask,
+  deleteTask,
+  updateTaskCompletion,
+  type Task,
+} from "../tasks";
 
 function TodoApp() {
   const [task, setTask] = useState("");
@@ -67,16 +73,29 @@ function TodoApp() {
     loadTasks();
   }, []);
 
-  const handleIsCompletedToggle = (taskId: number) => {
-    setTasks((prev) =>
-      prev.map((item) => {
-        if (item.id === taskId) {
-          return { ...item, isCompleted: !item.isCompleted };
-        } else {
-          return item;
-        }
-      }),
-    );
+  const handleIsCompletedToggle = async (clickedTask: Task) => {
+    const nextIsCompleted = !clickedTask.isCompleted;
+    setError("");
+
+    try {
+      await updateTaskCompletion(clickedTask.id, nextIsCompleted);
+
+      setTasks((prev) =>
+        prev.map((item) => {
+          if (item.id === clickedTask.id) {
+            return { ...item, isCompleted: nextIsCompleted };
+          } else {
+            return item;
+          }
+        }),
+      );
+    } catch (error) {
+      if (error instanceof Error) {
+        setError(error.message);
+      } else {
+        setError("Failed to update task completion");
+      }
+    }
   };
 
   const handleDelete = async (taskId: number) => {
@@ -143,7 +162,7 @@ function TodoApp() {
                     <td style={{ padding: "3px", border: "0" }}>
                       <button
                         className="base-btn-table"
-                        onClick={() => handleIsCompletedToggle(task.id)}
+                        onClick={() => handleIsCompletedToggle(task)}
                       >
                         {task.isCompleted ? "Undo" : "Done"}
                       </button>
