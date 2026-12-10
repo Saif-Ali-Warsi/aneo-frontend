@@ -23,7 +23,7 @@ function Navbar() {
                 isActive ? { color: "orange" } : { color: "aqua" }
               }
             >
-              Todo App
+              My Todos
             </NavLink>
           </li>
         </ul>
