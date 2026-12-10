@@ -1,0 +1,140 @@
+import { useEffect, useState } from "react";
+
+import { getTasks, createTask, deleteTask, type Task } from "../tasks";
+
+function TodoApp() {
+  const [task, setTask] = useState("");
+  const [tasks, setTasks] = useState<Task[]>([]);
+
+  const [isSaving, setIsSaving] = useState(false);
+  const [loading, setLoading] = useState(false);
+  const [error, setError] = useState("");
+
+  const addTask = async () => {
+    const text = task.trim();
+    if (!task || isSaving) {
+      return;
+    }
+
+    setIsSaving(true);
+    setError("");
+
+    try {
+      const savedTask = await createTask(text);
+
+      setTasks((prev) => {
+        return [...prev, savedTask];
+      });
+
+      setTask("");
+    } catch (error) {
+      if (error instanceof Error) {
+        setError(error.message);
+      } else {
+        setError("Something went wrong!");
+      }
+    } finally {
+      setIsSaving(false);
+    }
+  };
+
+  const handleTask = (event: React.ChangeEvent<HTMLInputElement>) => {
+    const value = event.target.value;
+
+    setTask(value);
+  };
+
+  useEffect(() => {
+    const loadTasks = async () => {
+      setLoading(true);
+      setError("");
+
+      try {
+        const savedTasks = await getTasks();
+
+        setTasks(savedTasks);
+      } catch (error) {
+        if (error instanceof Error) {
+          setError(error.message);
+        } else {
+          setError("Something went wrong");
+        }
+      } finally {
+        setLoading(false);
+      }
+    };
+
+    loadTasks();
+  }, []);
+
+  const handleDelete = async (taskId: number) => {
+    setError("");
+
+    try {
+      await deleteTask(taskId);
+      setTasks((prev) => prev.filter((item) => item.id !== taskId));
+    } catch (error) {
+      if (error instanceof Error) {
+        setError(error.message);
+      } else {
+        setError("Something went wrong!");
+      }
+    }
+  };
+
+  return (
+    <>
+      <h3>ANEO CRUD APP</h3>
+      <hr />
+      <input
+        type="text"
+        placeholder="Enter task.."
+        value={task}
+        onChange={handleTask}
+        disabled={isSaving}
+        className="base-input"
+      />{" "}
+      <button
+        className="base-btn"
+        onClick={addTask}
+        disabled={isSaving || !task.trim()}
+      >
+        {isSaving ? "Saving.." : "Add"}
+      </button>
+      <hr />
+      {error && <p role="alert">{error}</p>}
+      {loading && <p>Loading...</p>}
+      {!loading && !error && (
+        <table className="task-table">
+          <thead>
+            <tr>
+              <th>Tasks</th>
+              <th>Actions</th>
+            </tr>
+          </thead>
+          <tbody>
+            {tasks.map((task) => (
+              <tr key={task.id}>
+                <td>{task.text}</td>
+                <td>
+                  <button onClick={() => handleDelete(task.id)}>Delete</button>
+                </td>
+              </tr>
+            ))}
+            {tasks.length === 0 && (
+              <tr>
+                <td colSpan={2}>
+                  <div className="empty-state">
+                    <p>No Task Added</p>
+                  </div>
+                </td>
+              </tr>
+            )}
+          </tbody>
+        </table>
+      )}
+    </>
+  );
+}
+
+export default TodoApp;

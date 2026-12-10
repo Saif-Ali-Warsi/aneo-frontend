@@ -124,8 +124,9 @@ table {
 }
 
 body {
-  background-color: #222;
+  padding: 10px;
   color: aqua;
+  background-color: #222;
 }
 
 .task-table {
