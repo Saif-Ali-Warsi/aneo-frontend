@@ -177,3 +177,15 @@ td {
   display: flex;
   gap: 10px;
 }
+
+.dash-container {
+  display: flex;
+  gap: 20px;
+}
+
+.dash-card {
+  padding: 10px;
+  height: 100px;
+  width: 150px;
+  border: 1px solid aqua;
+}
