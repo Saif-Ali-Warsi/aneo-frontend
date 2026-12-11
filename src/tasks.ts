@@ -10,6 +10,7 @@ export type TaskStats = {
   totalTasks: number;
   pendingTasks: number;
   completedTasks: number;
+  completionRate: number;
 };
 
 export async function createTask(text: string): Promise<Task> {

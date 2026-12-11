@@ -44,6 +44,9 @@ function Dashboard() {
         <div className="dash-card">
           Completed Tasks <hr /> {stats.completedTasks}
         </div>
+        <div className="dash-card">
+          Completion Rate <hr /> {stats.completionRate}%
+        </div>
       </div>
     </>
   );
