@@ -1,0 +1,167 @@
+.todo-shell {
+  --edge-pad: clamp(16px, 4.5vw, 24px);
+  max-width: 640px;
+  min-height: 100dvh;
+  margin: 0 auto;
+  padding:
+    calc(16px + env(safe-area-inset-top))
+    calc(var(--edge-pad) + env(safe-area-inset-right))
+    calc(104px + env(safe-area-inset-bottom))
+    calc(var(--edge-pad) + env(safe-area-inset-left));
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  box-sizing: border-box;
+}
+
+.todo-header {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+}
+
+.todo-title {
+  margin: 0;
+  font-size: 1.5rem;
+  line-height: 1.2;
+}
+
+.todo-subtitle {
+  margin: 4px 0 0;
+  font-size: 0.9rem;
+  opacity: 0.72;
+}
+
+.task-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.task-card {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 14px;
+  border-radius: 16px;
+  border: 1px solid rgba(128, 128, 128, 0.22);
+}
+
+.task-toggle {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  width: 100%;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  text-align: left;
+  font-size: 1rem;
+  line-height: 1.45;
+  touch-action: manipulation;
+}
+
+.task-check {
+  flex: 0 0 24px;
+  height: 24px;
+  margin-top: 1px;
+  border-radius: 999px;
+  border: 2px solid currentColor;
+  display: grid;
+  place-items: center;
+  font-size: 0.85rem;
+}
+
+.task-card.is-completed .task-text {
+  text-decoration: line-through;
+  opacity: 0.6;
+}
+
+.task-text {
+  overflow-wrap: anywhere;
+}
+
+.task-actions {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+
+.base-btn-table {
+  min-height: 44px;
+  padding: 0 14px;
+  border-radius: 12px;
+  font-size: 0.95rem;
+  touch-action: manipulation;
+}
+
+/* Thumb-friendly bottom composer for tall phones */
+.add-task-dock {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  padding:
+    10px
+    calc(var(--edge-pad) + env(safe-area-inset-right))
+    calc(12px + env(safe-area-inset-bottom))
+    calc(var(--edge-pad) + env(safe-area-inset-left));
+  backdrop-filter: blur(12px);
+  border-top: 1px solid rgba(128, 128, 128, 0.18);
+}
+
+.add-task-container {
+  max-width: 640px;
+  margin: 0 auto;
+  display: flex;
+  gap: 10px;
+}
+
+.base-input {
+  flex: 1 1 auto;
+  min-width: 0;
+  min-height: 48px;
+  padding: 0 14px;
+  border-radius: 14px;
+  font-size: 16px; /* Prevents iOS/mobile auto-zoom on focus */
+}
+
+.base-btn {
+  flex: 0 0 auto;
+  min-height: 48px;
+  padding: 0 18px;
+  border-radius: 14px;
+  white-space: nowrap;
+  touch-action: manipulation;
+}
+
+.todo-alert {
+  margin: 0;
+  padding: 12px 14px;
+  border-radius: 12px;
+}
+
+.empty-state {
+  padding: 36px 16px;
+  text-align: center;
+  border-radius: 16px;
+  border: 1px dashed rgba(128, 128, 128, 0.3);
+}
+
+/* Wider viewports / landscape split */
+@media (min-width: 600px) {
+  .task-card {
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  .task-actions {
+    display: flex;
+    flex: 0 0 auto;
+  }
+}

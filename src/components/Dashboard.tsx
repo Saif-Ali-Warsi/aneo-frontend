@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import { getTaskStats, type TaskStats } from "../tasks";
+import "./Dashboard.css";
 
 function Dashboard() {
   const [stats, setStats] = useState<TaskStats | null>(null);
@@ -10,12 +11,8 @@ function Dashboard() {
       try {
         const data = await getTaskStats();
         setStats(data);
-      } catch (error) {
-        if (error instanceof Error) {
-          setError(error.message);
-        } else {
-          setError("Something went wrong");
-        }
+      } catch (err) {
+        setError(err instanceof Error ? err.message : "Something went wrong");
       }
     }
 
@@ -23,32 +20,91 @@ function Dashboard() {
   }, []);
 
   if (error) {
-    return <p role="alert">{error}</p>;
+    return (
+      <main className="dash-shell">
+        <p className="dash-alert" role="alert">
+          {error}
+        </p>
+      </main>
+    );
   }
 
   if (stats === null) {
-    return <p>Loading task stats...</p>;
+    return (
+      <main className="dash-shell">
+        <div className="dash-header">
+          <h1 className="dash-title">Tasks Details</h1>
+          <p className="dash-subtitle">Loading task stats...</p>
+        </div>
+        <div className="dash-container" aria-busy="true">
+          {Array.from({ length: 4 }).map((_, index) => (
+            <div key={index} className="dash-card is-skeleton" />
+          ))}
+        </div>
+      </main>
+    );
   }
 
+  const clampedRate = Math.max(0, Math.min(100, stats.completionRate));
+
+  const cards = [
+    {
+      label: "Tasks",
+      value: stats.totalTasks,
+      tone: "cyan",
+      hint: "Total recorded",
+    },
+    {
+      label: "Pending Tasks",
+      value: stats.pendingTasks,
+      tone: "amber",
+      hint: "Still to do",
+    },
+    {
+      label: "Completed Tasks",
+      value: stats.completedTasks,
+      tone: "teal",
+      hint: "Finished",
+    },
+    {
+      label: "Completion Rate",
+      value: `${stats.completionRate}%`,
+      tone: "orange",
+      hint: "Overall progress",
+    },
+  ];
+
   return (
-    <>
-      <h3>Tasks Details</h3>
-      <hr />
+    <main className="dash-shell">
+      <header className="dash-header">
+        <div>
+          <h1 className="dash-title">Tasks Details</h1>
+          <p className="dash-subtitle">
+            {stats.completedTasks} of {stats.totalTasks} completed
+          </p>
+        </div>
+        <span className="dash-rate-pill">{stats.completionRate}%</span>
+      </header>
+
+      <section className="dash-progress" aria-label="Completion progress">
+        <div className="dash-progress-track">
+          <div
+            className="dash-progress-fill"
+            style={{ width: `${clampedRate}%` }}
+          />
+        </div>
+      </section>
+
       <div className="dash-container">
-        <div className="dash-card">
-          Tasks <hr /> {stats.totalTasks}
-        </div>
-        <div className="dash-card">
-          Pending Tasks <hr /> {stats.pendingTasks}
-        </div>
-        <div className="dash-card">
-          Completed Tasks <hr /> {stats.completedTasks}
-        </div>
-        <div className="dash-card">
-          Completion Rate <hr /> {stats.completionRate}%
-        </div>
+        {cards.map((card) => (
+          <div key={card.label} className={`dash-card tone-${card.tone}`}>
+            <span className="dash-card-label">{card.label}</span>
+            <strong className="dash-card-value">{card.value}</strong>
+            <span className="dash-card-hint">{card.hint}</span>
+          </div>
+        ))}
       </div>
-    </>
+    </main>
   );
 }
 

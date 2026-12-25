@@ -8,6 +8,8 @@ import {
   type Task,
 } from "../tasks";
 
+import "./TodoApp.css"
+
 function TodoApp() {
   const [task, setTask] = useState("");
   const [tasks, setTasks] = useState<Task[]>([]);
@@ -18,7 +20,7 @@ function TodoApp() {
 
   const addTask = async () => {
     const text = task.trim();
-    if (!task || isSaving) {
+    if (!text || isSaving) {
       return;
     }
 
@@ -27,27 +29,22 @@ function TodoApp() {
 
     try {
       const savedTask = await createTask(text);
-
-      setTasks((prev) => {
-        return [...prev, savedTask];
-      });
-
+      setTasks((prev) => [...prev, savedTask]);
       setTask("");
-    } catch (error) {
-      if (error instanceof Error) {
-        setError(error.message);
-      } else {
-        setError("Something went wrong!");
-      }
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Something went wrong!");
     } finally {
       setIsSaving(false);
     }
   };
 
   const handleTask = (event: React.ChangeEvent<HTMLInputElement>) => {
-    const value = event.target.value;
+    setTask(event.target.value);
+  };
 
-    setTask(value);
+  const handleFormSubmit = (event: React.FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
+    void addTask();
   };
 
   useEffect(() => {
@@ -57,14 +54,9 @@ function TodoApp() {
 
       try {
         const savedTasks = await getTasks();
-
         setTasks(savedTasks);
-      } catch (error) {
-        if (error instanceof Error) {
-          setError(error.message);
-        } else {
-          setError("Something went wrong");
-        }
+      } catch (err) {
+        setError(err instanceof Error ? err.message : "Something went wrong");
       } finally {
         setLoading(false);
       }
@@ -79,22 +71,17 @@ function TodoApp() {
 
     try {
       await updateTaskCompletion(clickedTask.id, nextIsCompleted);
-
       setTasks((prev) =>
-        prev.map((item) => {
-          if (item.id === clickedTask.id) {
-            return { ...item, isCompleted: nextIsCompleted };
-          } else {
-            return item;
-          }
-        }),
+        prev.map((item) =>
+          item.id === clickedTask.id
+            ? { ...item, isCompleted: nextIsCompleted }
+            : item,
+        ),
       );
-    } catch (error) {
-      if (error instanceof Error) {
-        setError(error.message);
-      } else {
-        setError("Failed to update task completion");
-      }
+    } catch (err) {
+      setError(
+        err instanceof Error ? err.message : "Failed to update task completion",
+      );
     }
   };
 
@@ -104,96 +91,101 @@ function TodoApp() {
     try {
       await deleteTask(taskId);
       setTasks((prev) => prev.filter((item) => item.id !== taskId));
-    } catch (error) {
-      if (error instanceof Error) {
-        setError(error.message);
-      } else {
-        setError("Something went wrong!");
-      }
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Something went wrong!");
     }
   };
 
-  return (
-    <>
-      <div className="add-task-container">
-        <input
-        style={{width:"86.4%"}}
-          type="text"
-          placeholder="Enter task.."
-          value={task}
-          onChange={handleTask}
-          disabled={isSaving}
-          className="base-input"
-        />{" "}
-        <button
-         style={{width:"12%"}}
-          className="base-btn"
-          onClick={addTask}
-          disabled={isSaving || !task.trim()}
-        >
-          {isSaving ? "Saving.." : "Add"}
-        </button>
-      </div>
+  const completedCount = tasks.filter((item) => item.isCompleted).length;
 
-      {error && <p role="alert">{error}</p>}
-      {loading && <p>Loading...</p>}
-      {!loading && !error && (
-        <table className="task-table">
-          <thead>
-            <tr>
-              <th>Tasks</th>
-              <th>Actions</th>
-            </tr>
-          </thead>
-          <tbody>
-            {tasks.map((task) => (
-              <tr key={task.id}>
-                <td>
-                  <p
-                    style={{
-                      textDecoration: task.isCompleted
-                        ? "line-through"
-                        : "none",
-                    }}
-                  >
-                    {task.text}
-                  </p>
-                </td>
-                <td>
-                  <tbody>
-                    <td style={{ padding: "3px", border: "0" }}>
-                      <button
-                        className="base-btn-table"
-                        onClick={() => handleIsCompletedToggle(task)}
-                      >
-                        {task.isCompleted ? "Undo" : "Done"}
-                      </button>
-                    </td>
-                    <td style={{ padding: "3px", border: "none" }}>
-                      <button
-                        className="base-btn-table btn-danger"
-                        onClick={() => handleDelete(task.id)}
-                      >
-                        Delete
-                      </button>
-                    </td>
-                  </tbody>
-                </td>
-              </tr>
-            ))}
-            {tasks.length === 0 && (
-              <tr>
-                <td colSpan={2}>
-                  <div className="empty-state">
-                    <p>No Task Added</p>
-                  </div>
-                </td>
-              </tr>
-            )}
-          </tbody>
-        </table>
+  return (
+    <main className="todo-shell">
+      <header className="todo-header">
+        <div>
+          <h1 className="todo-title">Tasks</h1>
+          <p className="todo-subtitle">
+            {tasks.length === 0
+              ? "Nothing queued yet"
+              : `${completedCount} of ${tasks.length} completed`}
+          </p>
+        </div>
+      </header>
+
+      {error && (
+        <p className="todo-alert" role="alert">
+          {error}
+        </p>
       )}
-    </>
+
+      {loading ? (
+        <p className="todo-status">Loading...</p>
+      ) : tasks.length === 0 ? (
+        <div className="empty-state">
+          <p>No Task Added</p>
+          <span>Add a task below to get started.</span>
+        </div>
+      ) : (
+        <ul className="task-list" aria-label="Tasks">
+          {tasks.map((item) => (
+            <li
+              key={item.id}
+              className={`task-card ${item.isCompleted ? "is-completed" : ""}`}
+            >
+              <button
+                type="button"
+                className="task-toggle"
+                onClick={() => handleIsCompletedToggle(item)}
+                aria-pressed={item.isCompleted}
+              >
+                <span className="task-check" aria-hidden="true">
+                  {item.isCompleted ? "✓" : ""}
+                </span>
+                <span className="task-text">{item.text}</span>
+              </button>
+
+              <div className="task-actions">
+                <button
+                  type="button"
+                  className="base-btn-table"
+                  onClick={() => handleIsCompletedToggle(item)}
+                >
+                  {item.isCompleted ? "Undo" : "Done"}
+                </button>
+                <button
+                  type="button"
+                  className="base-btn-table btn-danger"
+                  onClick={() => handleDelete(item.id)}
+                >
+                  Delete
+                </button>
+              </div>
+            </li>
+          ))}
+        </ul>
+      )}
+
+      <form className="add-task-dock" onSubmit={handleFormSubmit}>
+        <div className="add-task-container">
+          <input
+            type="text"
+            placeholder="Enter task..."
+            value={task}
+            onChange={handleTask}
+            disabled={isSaving}
+            enterKeyHint="done"
+            aria-label="New task"
+            className="base-input"
+          />
+          <button
+            type="submit"
+            className="base-btn"
+            disabled={isSaving || !task.trim()}
+          >
+            {isSaving ? "Saving..." : "Add"}
+          </button>
+        </div>
+      </form>
+    </main>
   );
 }
 

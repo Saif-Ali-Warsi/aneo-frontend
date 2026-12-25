@@ -130,6 +130,22 @@ table {
   border-spacing: 0;
 }
 
+/* index.css */
+:root {
+  --font-sans: Verdana, Geneva, Tahoma, sans-serif;
+}
+
+html,
+body,
+button,
+input,
+select,
+textarea {
+  font-family: var(--font-sans);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
 body {
   padding: 10px;
   color: aqua;
